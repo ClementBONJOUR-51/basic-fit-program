@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Basic-Fit Matrix • Programme 6 Mois</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bf: {
+              bg: '#0F1115',
+              card: '#181B22',
+              cardLight: '#222631',
+              orange: '#FF6B00',
+              orangeHover: '#FF8533',
+              border: '#2A2F3D'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Styles natifs Android & confort tactile en salle */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      background-color: #0F1115;
+      color: #F3F4F6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+    }
+    /* Masquer les barres de défilement horizontales sur les filtres */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Suppression des flèches sur input number */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Animation fluide pour les modales et toasts */
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-bf-bg text-gray-100 min-h-screen flex flex-col select-none">
+
+  <!-- ================= EN-TÊTE FIXE ================= -->
+  <header class="sticky top-0 z-30 bg-bf-bg/95 backdrop-blur-md border-b border-bf-border px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-bf-orange flex items-center justify-center shadow-lg shadow-orange-600/20">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h2m14 0h2M5 7v10M19 7v10M7 12h10" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight leading-tight text-white">BASIC-FIT <span class="text-bf-orange">MATRIX</span></h1>
+        <p class="text-[11px] text-gray-400 font-medium">Programme Fixe • 3 Jours / 6 Mois</p>
+      </div>
+    </div>
+    <div id="header-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-bf-card border border-bf-border text-bf-orange">
+      0 séance
+    </div>
+  </header>
+
+  <!-- ================= CONTENU PRINCIPAL ================= -->
+  <main id="app-content" class="flex-1 w-full max-w-2xl mx-auto px-4 pt-4 pb-44">
+    <!-- Injecté dynamiquement selon l'onglet actif -->
+  </main>
+
+  <!-- ================= CHRONOMÈTRE DE REPOS FLOTTANT ================= -->
+  <div id="rest-timer-bar" class="fixed bottom-[68px] left-0 right-0 z-30 px-3 pointer-events-none">
+    <div class="max-w-2xl mx-auto bg-bf-card/95 backdrop-blur-md border border-bf-border rounded-2xl shadow-2xl p-2.5 pointer-events-auto">
+      <!-- Barre de progression du chrono -->
+      <div class="w-full h-1 bg-bf-cardLight rounded-full overflow-hidden mb-2">
+        <div id="rest-progress-bar" class="h-full bg-bf-orange transition-all duration-200" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <!-- Temps affiché -->
+        <div class="flex items-center gap-2 min-w-[84px]">
+          <span class="w-2 h-2 rounded-full bg-gray-500" id="rest-status-dot"></span>
+          <span id="rest-time-display" class="text-lg font-extrabold tabular-nums tracking-tight text-white">01:30</span>
+        </div>
+
+        <!-- Presets rapides -->
+        <div class="flex items-center gap-1">
+          <button onclick="setRestTimer(60, true)" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-bf-cardLight hover:bg-bf-border text-gray-200 active:scale-95 transition">1:00</button>
+          <button onclick="setRestTimer(90, true)" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-bf-cardLight hover:bg-bf-border text-gray-200 active:scale-95 transition">1:30</button>
+          <button onclick="setRestTimer(120, true)" class="px-2.5 py-1.5 text-xs font-bold rounded-lg bg-bf-cardLight hover:bg-bf-border text-gray-200 active:scale-95 transition">2:00</button>
+        </div>
+
+        <!-- Contrôles Play/Pause & Reset -->
+        <div class="flex items-center gap-1.5">
+          <button id="rest-toggle-btn" onclick="toggleRestTimer()" class="w-9 h-9 rounded-xl bg-bf-orange text-white flex items-center justify-center active:scale-95 transition shadow-md shadow-orange-600/20" aria-label="Démarrer ou mettre en pause">
+            <svg id="rest-play-icon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="rest-pause-icon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button onclick="resetRestTimer()" class="w-9 h-9 rounded-xl bg-bf-cardLight text-gray-300 flex items-center justify-center active:scale-95 transition" aria-label="Réinitialiser le chronomètre">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BARRE DE NAVIGATION BASSE ================= -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-bf-card border-t border-bf-border h-[64px] px-2">
+    <div class="max-w-2xl mx-auto h-full grid grid-cols-4 gap-1">
+      <button onclick="switchTab('seances')" id="nav-seances" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Séances</span>
+      </button>
+
+      <button onclick="switchTab('tutos')" id="nav-tutos" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Tutos</span>
+      </button>
+
+      <button onclick="switchTab('etirements')" id="nav-etirements" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Étirements</span>
+      </button>
+
+      <button onclick="switchTab('suivi')" id="nav-suivi" class="nav-btn flex flex-col items-center justify-center gap-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Suivi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= MODALE TUTO MACHINE ================= -->
+  <div id="tuto-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'tuto-modal')">
+    <div class="bg-bf-card border border-bf-border w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col animate-slide-up overflow-hidden">
+      <div class="flex items-start justify-between p-5 border-b border-bf-border">
+        <div>
+          <span id="modal-tuto-loc" class="inline-block text-xs font-bold px-2.5 py-1 rounded-full bg-bf-orange/15 text-bf-orange mb-1.5">📍 repère</span>
+          <h3 id="modal-tuto-title" class="text-lg font-extrabold text-white leading-snug">Nom Machine</h3>
+          <p id="modal-tuto-muscles" class="text-xs text-gray-400 mt-0.5">Muscles</p>
+        </div>
+        <button onclick="closeModal('tuto-modal')" class="w-9 h-9 rounded-full bg-bf-cardLight text-gray-300 flex items-center justify-center active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modal-tuto-body" class="p-5 overflow-y-auto space-y-4 text-sm text-gray-200">
+        <!-- Contenu injecté -->
+      </div>
+      <div class="p-4 border-t border-bf-border bg-bf-bg/50">
+        <button onclick="closeModal('tuto-modal')" class="w-full py-3 rounded-xl bg-bf-orange text-white font-bold text-sm active:scale-[0.98] transition">Compris, retour à la séance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE CONFIRMATION (ZÉRO alert/confirm) ================= -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'confirm-modal')">
+    <div class="bg-bf-card border border-bf-border w-full max-w-sm rounded-3xl p-5 animate-slide-up">
+      <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirmation</h3>
+      <p id="confirm-message" class="text-sm text-gray-300 mb-5">Es-tu sûr ?</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="closeModal('confirm-modal')" class="py-2.5 rounded-xl bg-bf-cardLight text-gray-200 font-semibold text-sm active:scale-95">Annuler</button>
+        <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-bf-orange text-white font-bold text-sm active:scale-95">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-bf-cardLight border border-bf-orange/50 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl transition-all">
+    Message
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BASE DE DONNÉES COMPLÈTE (MACHINES, SÉANCES, ÉTIREMENTS, SECOURS)
+    // =========================================================================
+
+    const MACHINES_DB = {
+      'converging-chest-press': {
+        id: 'converging-chest-press',
+        name: 'Converging Chest Press',
+        location: 'casiers 1',
+        category: 'Pecs',
+        muscles: 'Pectoraux, avant des épaules, triceps',
+        setup: 'Règle le siège pour que les poignées soient à hauteur du milieu de ta poitrine. Pour la séance du mercredi, utilise les poignées verticales (prise serrée).',
+        execution: [
+          'Plaque fermement tes omoplates et ton bas du dos contre le dossier.',
+          'Pousse les poignées devant toi en expirant, jusqu’à tendre presque complètement les bras (sans verrouiller les coudes).',
+          'Reviens doucement en contrôlant la charge jusqu’à sentir un léger étirement des pectoraux.'
+        ],
+        breathing: 'Expire en poussant vers l’avant, inspire en revenant vers la poitrine.',
+        mistake: 'Décoller les épaules du dossier en fin de poussée ou cambrer excessivement le bas du dos.'
+      },
+      'diverging-seated-row': {
+        id: 'diverging-seated-row',
+        name: 'Diverging Seated Row',
+        location: 'vesti 6',
+        category: 'Dos',
+        muscles: 'Milieu du dos (épaisseur), grands dorsaux, arrière d’épaules, biceps',
+        setup: 'Règle le siège pour que le haut du coussin d’appui arrive au niveau de ta poitrine (pas dans le cou). Choisis les poignées verticales (prise neutre).',
+        execution: [
+          'Colle ton torse contre le coussin et garde les épaules basses (loin des oreilles).',
+          'Tire les deux poignées en même temps vers ton ventre en serrant tes omoplates ensemble.',
+          'Contrôle le retour bras presque tendus sans laisser le poids retomber d’un coup.'
+        ],
+        breathing: 'Expire en tirant vers toi, inspire en contrôlant le retour.',
+        mistake: 'Hausser les épaules vers les oreilles ou se pencher en arrière en décollant le buste du coussin.'
+      },
+      'converging-shoulder-press': {
+        id: 'converging-shoulder-press',
+        name: 'Converging Shoulder Press',
+        location: 'casiers 4',
+        category: 'Épaules',
+        muscles: 'Épaules (deltoïdes antérieurs & latéraux), triceps',
+        setup: 'Règle le siège pour que les poignées démarrent juste à hauteur de tes épaules.',
+        execution: [
+          'Plaque le dos et la tête contre le dossier, pieds bien à plat au sol.',
+          'Pousse droit vers le haut de manière fluide sans verrouiller complètement les coudes en haut.',
+          'Redescends lentement jusqu’à hauteur des oreilles/épaules.'
+        ],
+        breathing: 'Expire en poussant vers le haut, inspire à la descente.',
+        mistake: 'Cambrer le bas du dos pour aider à pousser la charge.'
+      },
+      'rear-delt-pec-fly-rear': {
+        id: 'rear-delt-pec-fly-rear',
+        name: 'Rear Delt / Pec Fly (mode Rear Delt)',
+        location: 'casiers 5 et 6',
+        category: 'Épaules',
+        muscles: 'Arrière des épaules, haut du dos (posture)',
+        setup: 'Règle les bras de la machine tout à l’arrière. Assieds-toi FACE au dossier (poitrine collée au coussin) et règle le siège pour que les poignées soient à hauteur d’épaules.',
+        execution: [
+          'Attrape les poignées devant toi, bras presque tendus (coudes légèrement déverrouillés).',
+          'Écarte les bras sur les côtés vers l’arrière en serrant les omoplates.',
+          'Reviens doucement devant toi sans laisser les plaques se toucher.'
+        ],
+        breathing: 'Expire en ouvrant les bras vers l’arrière, inspire au retour.',
+        mistake: 'Prendre trop lourd et plier les coudes pour compenser avec les bras.'
+      },
+      'arm-curl': {
+        id: 'arm-curl',
+        name: 'Arm Curl',
+        location: 'vesti 5',
+        category: 'Bras',
+        muscles: 'Biceps, brachial antérieur',
+        setup: 'Règle le siège pour que le haut du pupitre incliné se cale confortablement sous tes aisselles et que tes coudes soient alignés avec l’axe de rotation (point jaune/rouge).',
+        execution: [
+          'Pose l’arrière des bras bien à plat sur le coussin, paumes vers le haut.',
+          'Plie les coudes pour remonter les poignées vers tes épaules sans décoller les coudes.',
+          'Redescends lentement en contrôlant, sans tendre les bras à fond d’un coup sec.'
+        ],
+        breathing: 'Expire en remontant les poignées, inspire en redescendant.',
+        mistake: 'Donner de l’élan avec le dos ou décoller les coudes du pupitre.'
+      },
+      'seated-dip': {
+        id: 'seated-dip',
+        name: 'Seated Dip',
+        location: 'born 2',
+        category: 'Bras',
+        muscles: 'Triceps (arrière des bras)',
+        setup: 'Règle le siège pour que tes épaules restent basses en position de départ. Dos bien collé au dossier.',
+        execution: [
+          'Garde les coudes bien serrés vers l’intérieur (le long des côtes).',
+          'Pousse les poignées vers le bas jusqu’à tendre presque complètement les bras.',
+          'Remonte doucement en contrôlant jusqu’à ce que tes avant-bras soient parallèles au sol.'
+        ],
+        breathing: 'Expire en poussant vers le bas, inspire en remontant.',
+        mistake: 'Écarter les coudes vers l’extérieur ou remonter les épaules vers les oreilles.'
+      },
+      'leg-press': {
+        id: 'leg-press',
+        name: 'Leg Press',
+        location: 'zone jambes',
+        category: 'Jambes',
+        muscles: 'Quadriceps, fessiers, ischio-jambiers',
+        setup: 'Règle la distance du siège pour que tes genoux soient pliés à environ 90° au départ. Place tes pieds à plat, largeur d’épaules, au milieu du plateau.',
+        execution: [
+          'Plaque fermement ton bas du dos et tes fesses contre le siège, attrape les poignées latérales.',
+          'Pousse sur tes talons et le milieu des pieds sans jamais verrouiller complètement les genoux en fin de course.',
+          'Reviens lentement en contrôlant la descente.'
+        ],
+        breathing: 'Expire en poussant le plateau, inspire en fléchissant les jambes.',
+        mistake: 'Verrouiller les genoux en extension complète ou laisser les genoux rentrer vers l’intérieur.'
+      },
+      'leg-extension': {
+        id: 'leg-extension',
+        name: 'Leg Extension',
+        location: 'zone jambes',
+        category: 'Jambes',
+        muscles: 'Quadriceps (avant des cuisses)',
+        setup: 'Règle le dossier pour que tes genoux soient parfaitement alignés avec l’axe de rotation de la machine. Place le boudin juste au-dessus des chevilles.',
+        execution: [
+          'Tiens les poignées sur les côtés pour bien caler ton bassin.',
+          'Tends les jambes vers le haut en contractant l’avant des cuisses (marque une courte pause en haut).',
+          'Redescends doucement en freinant la charge.'
+        ],
+        breathing: 'Expire en tendant les jambes, inspire en redescendant.',
+        mistake: 'Donner un coup sec avec l’élan au démarrage ou décoller les fesses du siège.'
+      },
+      'prone-leg-curl': {
+        id: 'prone-leg-curl',
+        name: 'Prone Leg Curl',
+        location: 'zone jambes',
+        category: 'Jambes',
+        muscles: 'Ischio-jambiers (arrière des cuisses)',
+        setup: 'Allonge-toi sur le ventre, aligne tes genoux juste au bord du banc (face à l’axe de rotation) et cale le boudin derrière tes chevilles.',
+        execution: [
+          'Attrape les poignées et plaque fermement tes hanches contre le banc.',
+          'Ramène tes talons vers tes fesses de manière fluide.',
+          'Redescends lentement en contrôlant sans reposer complètement la charge.'
+        ],
+        breathing: 'Expire en pliant les jambes, inspire en redescendant.',
+        mistake: 'Décoller les hanches du banc ou cambrer le bas du dos pendant le mouvement.'
+      },
+      'diverging-lat-pulldown': {
+        id: 'diverging-lat-pulldown',
+        name: 'Diverging Lat Pulldown',
+        location: 'accueil 1 et 2',
+        category: 'Dos',
+        muscles: 'Grands dorsaux (largeur du dos), biceps',
+        setup: 'Cale fermement tes cuisses sous les boudins pour ne pas te soulever. Attrape les poignées en hauteur.',
+        execution: [
+          'Sors légèrement la poitrine, abaisse les épaules.',
+          'Tire les poignées vers le haut de ta poitrine en amenant les coudes vers le bas et légèrement vers les côtes.',
+          'Remonte lentement en contrôlant jusqu’à sentir le dos s’étirer.'
+        ],
+        breathing: 'Expire en tirant vers le bas, inspire en remontant.',
+        mistake: 'Se pencher trop en arrière pour tirer avec le poids du corps.'
+      },
+      'chest-press': {
+        id: 'chest-press',
+        name: 'Chest Press',
+        location: 'casiers 3',
+        category: 'Pecs',
+        muscles: 'Pectoraux, avant d’épaules, triceps',
+        setup: 'Siège réglé pour que les poignées soient au milieu de la poitrine. Utilise la prise large (poignées horizontales) pour varier du mercredi.',
+        execution: [
+          'Omoplates collées au dossier, pieds à plat au sol.',
+          'Pousse droit devant toi sans verrouiller les coudes en fin de mouvement.',
+          'Reviens doucement en gardant les coudes légèrement sous la ligne des épaules.'
+        ],
+        breathing: 'Expire en poussant, inspire en revenant.',
+        mistake: 'Monter les coudes trop haut (à hauteur des oreilles), ce qui stresse les épaules.'
+      },
+      'shoulder-press': {
+        id: 'shoulder-press',
+        name: 'Shoulder Press',
+        location: 'casiers 2',
+        category: 'Épaules',
+        muscles: 'Épaules (deltoïdes), triceps',
+        setup: 'Siège réglé pour que les poignées soient à hauteur des épaules.',
+        execution: [
+          'Dos droit et collé au dossier, abdos légèrement gainés.',
+          'Pousse verticalement vers le haut sans claquer les coudes.',
+          'Contrôle la descente jusqu’à hauteur des épaules.'
+        ],
+        breathing: 'Expire à la poussée, inspire à la descente.',
+        mistake: 'Décoller le dos du dossier ou utiliser l’élan.'
+      },
+      'abdos-banc-incline': {
+        id: 'abdos-banc-incline',
+        name: 'Abdos au banc incliné (ou Abdominal)',
+        location: 'banc abdos / vesti 2',
+        category: 'Abdos/Lombaires',
+        muscles: 'Grands droits de l’abdomen (sangle abdominale)',
+        setup: 'Cale tes tibias/chevilles sous les boudins du banc incliné (ou règle le siège sur Abdominal - vesti 2).',
+        execution: [
+          'Place tes mains derrière les oreilles ou croisées sur la poitrine.',
+          'Enroule le haut du dos vers l’avant en contractant les abdos.',
+          'Redescends lentement en contrôlant sans te laisser tomber d’un coup.'
+        ],
+        breathing: 'Souffle fort en montant (enroulant), inspire en redescendant.',
+        mistake: 'Tirer sur la nuque avec les mains ou descendre trop vite.'
+      },
+      'hip-thrust': {
+        id: 'hip-thrust',
+        name: 'Hip Thrust',
+        location: 'born 1',
+        category: 'Jambes',
+        muscles: 'Fessiers, ischio-jambiers',
+        setup: 'Positionne le haut de ton dos (omoplates) contre le dossier, attache la sangle ou cale le coussin sur le bassin, pieds à plat largeur d’épaules.',
+        execution: [
+          'Pousse sur tes talons pour monter le bassin jusqu’à aligner épaules, hanches et genoux.',
+          'Serre fort les fessiers pendant 1 seconde en haut, menton légèrement rentré.',
+          'Redescends le bassin en contrôlant.'
+        ],
+        breathing: 'Expire en montant le bassin, inspire en redescendant.',
+        mistake: 'Cambrer excessivement le bas du dos en haut du mouvement.'
+      },
+      'leg-press-mollets': {
+        id: 'leg-press-mollets',
+        name: 'Leg Press (Mollets)',
+        location: 'zone jambes',
+        category: 'Jambes',
+        muscles: 'Mollets (gastrocnémiens et soléaires)',
+        setup: 'Place uniquement l’avant des pieds (la pointe) tout en bas du plateau de la Leg Press. Garde les jambes presque tendues (genoux légèrement déverrouillés).',
+        execution: [
+          'Pousse le plateau uniquement avec les pointes de pieds en étirant les chevilles.',
+          'Marque une pause de 1 seconde en contraction maximale.',
+          'Reviens doucement sans aller trop loin vers l’arrière pour ménager l’arrière de la jambe.'
+        ],
+        breathing: 'Expire en poussant sur les pointes, inspire au retour.',
+        mistake: 'Rebondir vite sans contrôle ou verrouiller complètement les genoux.'
+      },
+      'hip-abduction-adduction': {
+        id: 'hip-abduction-adduction',
+        name: 'Hip Abduction & Adduction',
+        location: 'zone jambes',
+        category: 'Jambes',
+        muscles: 'Extérieur des cuisses / moyens fessiers (Abduction) & Intérieur des cuisses (Adduction)',
+        setup: 'Fais d’abord 3 séries en Abduction (levier jaune réglé jambes serrées, coussins à l’extérieur), puis change le levier et les coussins pour 3 séries en Adduction (jambes écartées).',
+        execution: [
+          'Dos collé au dossier, écarte les jambes vers l’extérieur (Abduction) ou resserre-les (Adduction) de manière fluide.',
+          'Contrôle toujours le retour sans laisser les poids claquer.'
+        ],
+        breathing: 'Expire pendant l’effort (ouverture ou fermeture), inspire au retour.',
+        mistake: 'Se pencher brusquement ou relâcher la charge d’un coup.'
+      },
+      'lat-pull': {
+        id: 'lat-pull',
+        name: 'Lat Pull',
+        location: 'accueil 3 et 4',
+        category: 'Dos',
+        muscles: 'Grands dorsaux, haut du dos (rappel)',
+        setup: 'Cale tes cuisses sous le boudin, attrape la barre ou les poignées largeur légèrement supérieure aux épaules.',
+        execution: [
+          'Garde les épaules basses et le buste droit.',
+          'Tire de façon fluide vers le haut de la poitrine avec une charge modérée.',
+          'Remonte en contrôlant le mouvement.'
+        ],
+        breathing: 'Expire en tirant vers le bas, inspire en remontant.',
+        mistake: 'Tirer la barre derrière la nuque (toujours devant la poitrine).'
+      },
+      'rear-delt-pec-fly-pec': {
+        id: 'rear-delt-pec-fly-pec',
+        name: 'Rear Delt / Pec Fly (mode Pec Fly)',
+        location: 'casiers 5 et 6',
+        category: 'Pecs',
+        muscles: 'Pectoraux (rappel / isolation)',
+        setup: 'Règle les bras sur la position Pec Fly. Assieds-toi DOS au dossier, poignées à hauteur de poitrine.',
+        execution: [
+          'Attrape les poignées avec les coudes légèrement fléchis.',
+          'Ramène les bras l’un vers l’autre devant ta poitrine en contractant les pecs.',
+          'Ouvre doucement en contrôlant jusqu’à aligner les bras avec le buste (sans aller trop loin derrière).'
+        ],
+        breathing: 'Expire en rapprochant les mains, inspire en ouvrant.',
+        mistake: 'Ouvrir les bras trop loin vers l’arrière, ce qui tire sur l’avant de l’épaule.'
+      },
+      'abdominal-crunch': {
+        id: 'abdominal-crunch',
+        name: 'Abdominal Crunch',
+        location: 'born 3',
+        category: 'Abdos/Lombaires',
+        muscles: 'Abdominaux (grand droit)',
+        setup: 'Assieds-toi, cale tes pieds si nécessaire et attrape les poignées au niveau des épaules.',
+        execution: [
+          'Enroule le haut du buste vers l’avant en rentrant le ventre et en soufflant.',
+          'Reviens doucement à la position de départ sans reposer complètement les poids entre les répétitions.'
+        ],
+        breathing: 'Expire fort en enroulant vers l’avant, inspire en remontant.',
+        mistake: 'Tirer uniquement avec les bras au lieu d’enrouler la colonne vertébrale.'
+      },
+      'back-extension': {
+        id: 'back-extension',
+        name: 'Back Extension',
+        location: 'vesti 3',
+        category: 'Abdos/Lombaires',
+        muscles: 'Lombaires, érecteurs du rachis (bas du dos)',
+        setup: 'Règle le boudin dans le milieu/haut du dos, cale bien ton bassin et tes pieds.',
+        execution: [
+          'Garde le dos droit (ne l’arrondis pas) et pousse le boudin vers l’arrière.',
+          'Arrête l’extension dès que ton buste est aligné avec ton bassin.',
+          'Reviens doucement vers l’avant en contrôlant.'
+        ],
+        breathing: 'Expire en poussant vers l’arrière, inspire en revenant.',
+        mistake: 'Partir trop loin en arrière en hyper-extension lombaire.'
+      },
+      // --- MACHINES DE SECOURS ---
+      'seated-row-secours': {
+        id: 'seated-row-secours',
+        name: 'Seated Row (Secours)',
+        location: 'casiers 7',
+        category: 'Secours',
+        muscles: 'Milieu du dos, dorsaux (remplace Diverging Seated Row - vesti 6)',
+        setup: 'Torse collé au coussin, siège réglé pour que les poignées soient à hauteur du bas de la poitrine.',
+        execution: [
+          'Tire les poignées vers le ventre en serrant les omoplates.',
+          'Contrôle le retour bras tendus sans décoller la poitrine.'
+        ],
+        breathing: 'Expire en tirant, inspire au retour.',
+        mistake: 'Arrondir le dos ou donner des à-coups.'
+      },
+      'rotary-torso-secours': {
+        id: 'rotary-torso-secours',
+        name: 'Rotary Torso (Secours)',
+        location: 'vesti femme 1',
+        category: 'Secours',
+        muscles: 'Obliques, sangle abdominale (remplace Abdominal / Crunch)',
+        setup: 'Règle l’angle de départ à droite puis à gauche, genoux bien calés.',
+        execution: [
+          'Effectue une rotation douce du buste avec une charge légère à modérée.',
+          'Contrôle le retour et fais le même nombre de répétitions de chaque côté.'
+        ],
+        breathing: 'Expire pendant la rotation, inspire au retour.',
+        mistake: 'Mettre trop lourd et tourner brusquement le bas du dos.'
+      },
+      'abdo-vesti-4-secours': {
+        id: 'abdo-vesti-4-secours',
+        name: 'Abdo (Secours)',
+        location: 'vesti 4',
+        category: 'Secours',
+        muscles: 'Abdominaux (remplace Abdominal Crunch - born 3 ou vesti 2)',
+        setup: 'Cale tes avant-bras ou attrape les poignées selon le modèle, dos bien appuyé.',
+        execution: [
+          'Enroule le buste ou relève les genoux en soufflant.',
+          'Contrôle lentement le retour sans balancer.'
+        ],
+        breathing: 'Expire à la contraction, inspire au retour.',
+        mistake: 'Utiliser l’élan des jambes ou du dos.'
+      },
+      'dip-chin-assist-secours': {
+        id: 'dip-chin-assist-secours',
+        name: 'Dip Assist / Chin Assist (Secours)',
+        location: 'born 4',
+        category: 'Secours',
+        muscles: 'Dos & biceps (tractions assistées) ou Triceps & pecs (dips assistés)',
+        setup: 'Plus tu mets de poids sur cette machine, plus elle t’aide à remonter. Pose tes genoux sur le coussin.',
+        execution: [
+          'Descends lentement en contrôlant, puis remonte en gardant le buste gainé.',
+          'Ne saute pas du coussin d’un coup en fin de série (accompagne-le en remontant).'
+        ],
+        breathing: 'Expire en montant, inspire en descendant.',
+        mistake: 'Oublier que plus de poids = plus facile, ou relâcher le coussin brutalement.'
+      }
+    };
+
+    const WORKOUTS = {
+      mercredi: {
+        id: 'mercredi',
+        shortTitle: 'Mercredi',
+        subtitle: 'Haut & Bras',
+        fullTitle: 'Mercredi — Haut du corps & Bras',
+        warmup: '5 min : Rotations épaules, coudes, poignets, grands cercles de bras + 1 série très légère sur la 1ère machine.',
+        cardio: 'Optionnel : 10 min de vélo ou marche tranquille pour le retour au calme.',
+        exercises: [
+          { exId: 'mer_1', machineId: 'converging-chest-press', sets: 3, reps: '10-12', rest: 90, focus: 'Pectoraux', note: 'Poignées verticales (prise serrée), omoplates collées au dossier.' },
+          { exId: 'mer_2', machineId: 'diverging-seated-row', sets: 3, reps: '10-12', rest: 90, focus: 'Dos (épaisseur)', note: 'Poignées verticales, tire les deux mains ensemble vers le ventre, épaules basses.' },
+          { exId: 'mer_3', machineId: 'converging-shoulder-press', sets: 3, reps: '10-12', rest: 90, focus: 'Épaules', note: 'Dos bien plaqué, pousse droit vers le haut sans verrouiller les coudes.' },
+          { exId: 'mer_4', machineId: 'rear-delt-pec-fly-rear', sets: 3, reps: '12-15', rest: 90, focus: 'Arrière d’épaules', note: 'Assis face au dossier (poitrine collée au coussin), écarte les bras vers l’arrière.' },
+          { exId: 'mer_5', machineId: 'arm-curl', sets: 3, reps: '12-15', rest: 60, focus: 'Biceps', note: 'Haut du pupitre sous les aisselles, contrôle bien la descente.' },
+          { exId: 'mer_6', machineId: 'seated-dip', sets: 3, reps: '12-15', rest: 60, focus: 'Triceps', note: 'Dos collé au dossier, coudes bien rentrés le long du corps.' }
+        ]
+      },
+      vendredi: {
+        id: 'vendredi',
+        shortTitle: 'Vendredi',
+        subtitle: 'Jambes & Full',
+        fullTitle: 'Vendredi — Jambes, Pecs, Dos & Abdos',
+        warmup: '5-10 min : 5 min de vélo léger + rotations hanches, genoux et épaules.',
+        cardio: 'Obligatoire : 15 à 20 min de vélo à allure modérée.',
+        exercises: [
+          { exId: 'ven_1', machineId: 'leg-press', sets: 3, reps: '10-12', rest: 90, focus: 'Cuisses & Fessiers', note: 'Pieds largeur d’épaules, bas du dos plaqué, ne verrouille pas les genoux.' },
+          { exId: 'ven_2', machineId: 'leg-extension', sets: 3, reps: '12-15', rest: 90, focus: 'Avant des cuisses', note: 'Genoux alignés avec l’axe de la machine, contrôle la descente.' },
+          { exId: 'ven_3', machineId: 'prone-leg-curl', sets: 3, reps: '12-15', rest: 90, focus: 'Arrière des cuisses', note: 'Allongé sur le ventre, hanches bien plaquées au banc.' },
+          { exId: 'ven_4', machineId: 'diverging-lat-pulldown', sets: 3, reps: '10-12', rest: 90, focus: 'Dos (largeur)', note: 'Tire les poignées vers le haut de la poitrine, torse sorti, épaules basses.' },
+          { exId: 'ven_5', machineId: 'chest-press', sets: 3, reps: '10-12', rest: 90, focus: 'Pectoraux', note: 'Prise large (poignées horizontales), poignées milieu poitrine.' },
+          { exId: 'ven_6', machineId: 'shoulder-press', sets: 3, reps: '10-12', rest: 90, focus: 'Épaules', note: 'Poussée verticale classique, dos bien droit contre le dossier.' },
+          { exId: 'ven_7', machineId: 'abdos-banc-incline', sets: 3, reps: '12-15', rest: 60, focus: 'Abdos', note: 'Enroule le buste en soufflant à la montée, ne tire jamais sur la nuque.' }
+        ]
+      },
+      dimanche: {
+        id: 'dimanche',
+        shortTitle: 'Dimanche',
+        subtitle: 'Cardio & Rappel',
+        fullTitle: 'Dimanche — Compléments Jambes, Rappel & Cardio',
+        warmup: '5 min : 5 min de marche sur tapis à plat + rotations hanches et chevilles.',
+        cardio: 'Cardio principal : 25 à 30 min de tapis de course (marche rapide en côte : inclinaison 6 à 8 %, vitesse 5 à 5,5 km/h, sans se tenir aux poignées).',
+        exercises: [
+          { exId: 'dim_1', machineId: 'hip-thrust', sets: 3, reps: '12-15', rest: 90, focus: 'Fessiers & Ischios', note: 'Monte le bassin en serrant les fessiers en haut sans cambrer le bas du dos.' },
+          { exId: 'dim_2', machineId: 'leg-press-mollets', sets: 3, reps: '15', rest: 60, focus: 'Mollets', note: 'Pointes de pieds en bas du plateau, jambes presque tendues, pause 1s en haut.' },
+          { exId: 'dim_3', machineId: 'hip-abduction-adduction', sets: 3, reps: '15 chaque sens', rest: 60, focus: 'Ext. & Int. cuisses', note: '3 séries en écartant (Abduction), puis change le levier jaune et 3 séries en resserrant (Adduction).' },
+          { exId: 'dim_4', machineId: 'lat-pull', sets: 3, reps: '12', rest: 90, focus: 'Rappel Dos', note: 'Tirage vertical fluide, charge modérée, épaules basses.' },
+          { exId: 'dim_5', machineId: 'rear-delt-pec-fly-pec', sets: 3, reps: '12-15', rest: 60, focus: 'Rappel Pecs', note: 'Assis dos au dossier, ramène les bras devant la poitrine coudes légèrement fléchis.' },
+          { exId: 'dim_6', machineId: 'abdominal-crunch', sets: 3, reps: '15', rest: 60, focus: 'Abdos', note: 'Enroule le haut du buste en soufflant, contrôle le retour sans reposer les poids.' },
+          { exId: 'dim_7', machineId: 'back-extension', sets: 3, reps: '12-15', rest: 60, focus: 'Lombaires', note: 'Dos droit, remonte uniquement jusqu’à aligner ton buste avec ton bassin.' }
+        ]
+      }
+    };
+
+    const STRETCHES = {
+      mercredi: [
+        { id: 'st_m1', title: 'Pectoraux & avant d’épaule', side: '30s chaque côté', desc: 'Place ton avant-bras à plat contre un mur ou un poteau (coude plié à 90° à hauteur d’épaule) et tourne doucement ton buste du côté opposé.' },
+        { id: 'st_m2', title: 'Haut & milieu du dos', side: '30s', desc: 'Debout ou assis, croise les doigts devant toi, tourne les paumes vers l’extérieur et pousse les bras loin devant en arrondissant légèrement le haut du dos.' },
+        { id: 'st_m3', title: 'Arrière d’épaule', side: '30s chaque côté', desc: 'Passe un bras tendu devant ta poitrine à l’horizontale et ramène-le doucement vers toi avec l’autre main (placée au-dessus ou en dessous du coude).' },
+        { id: 'st_m4', title: 'Triceps (arrière des bras)', side: '30s chaque côté', desc: 'Lève un bras vers le plafond, plie le coude pour amener ta main entre tes omoplates et appuie doucement sur ton coude avec l’autre main.' },
+        { id: 'st_m5', title: 'Biceps & avant-bras', side: '30s chaque côté', desc: 'Tends un bras devant toi à hauteur d’épaule, paume tournée vers le haut et doigts vers le bas, puis tire doucement tes doigts vers toi avec l’autre main.' }
+      ],
+      vendredi: [
+        { id: 'st_v1', title: 'Quadriceps (debout)', side: '30s chaque jambe', desc: 'Tiens-toi à un mur/poteau, attrape ta cheville derrière toi et ramène doucement le talon vers la fesse. Genoux collés, abdos légèrement serrés.' },
+        { id: 'st_v2', title: 'Ischio-jambiers (assis au sol)', side: '30s chaque jambe', desc: 'Assis sur un tapis, une jambe tendue devant toi, l’autre pliée. Dos bien droit, penche doucement le buste vers l’avant sans forcer.' },
+        { id: 'st_v3', title: 'Fessiers (allongé en chiffre "4")', side: '30s chaque côté', desc: 'Allongé sur le dos, pose une cheville sur le genou opposé, passe tes mains derrière la cuisse d’appui et tire doucement vers ta poitrine.' },
+        { id: 'st_v4', title: 'Grand dorsal & épaules (poteau)', side: '30s', desc: 'Attrape un poteau à deux mains à hauteur de poitrine, recule d’un grand pas et pousse les fesses vers l’arrière, bras tendus, tête entre les bras.' },
+        { id: 'st_v5', title: 'Pectoraux (mur / poteau)', side: '30s chaque côté', desc: 'Avant-bras contre un mur ou un poteau (coude à 90°), avance légèrement le pied du même côté et tourne doucement le buste à l’opposé.' },
+        { id: 'st_v6', title: 'Abdos (Cobra doux au sol)', side: '30s', desc: 'Allongé sur le ventre, mains sous les épaules, bassin collé au tapis, pousse doucement sur tes bras pour relever le haut du buste (épaules basses).' }
+      ],
+      dimanche: [
+        { id: 'st_d1', title: 'Mollets (contre un mur)', side: '30s chaque jambe', desc: 'Mains contre un mur, recule une jambe tendue derrière toi talon bien plaqué au sol, plie doucement le genou avant. Reste très doux sans forcer.' },
+        { id: 'st_d2', title: 'Adducteurs (papillon assis)', side: '30s', desc: 'Assis au sol, plantes de pieds collées l’une contre l’autre, dos droit, laisse les genoux s’ouvrir doucement sur les côtés.' },
+        { id: 'st_d3', title: 'Abducteurs & moyens fessiers', side: '30s chaque côté', desc: 'Assis au sol, une jambe tendue, passe l’autre pied par-dessus le genou et tire doucement le genou plié vers l’épaule opposée, dos droit.' },
+        { id: 'st_d4', title: 'Fléchisseurs de hanche (fente basse)', side: '30s chaque côté', desc: 'Un genou au sol (sur tapis), l’autre pied devant à 90°. Buste droit, abdos serrés, avance doucement le bassin vers l’avant.' },
+        { id: 'st_d5', title: 'Lombaires (posture de l’enfant)', side: '30s', desc: 'À quatre pattes, assieds tes fesses sur tes talons et allonge les bras loin devant toi au sol, front posé sur le tapis.' },
+        { id: 'st_d6', title: 'Abdos (Cobra doux au sol)', side: '30s', desc: 'Allongé sur le ventre, mains sous les épaules, bassin collé au tapis, relève doucement la poitrine en respirant par le ventre.' }
+      ]
+    };
+
+    const BACKUP_MACHINES = [
+      { original: 'Diverging Seated Row (vesti 6)', backup: 'Seated Row (casiers 7)', note: 'Même travail sur l’épaisseur du dos.' },
+      { original: 'Abdominal Crunch (born 3)', backup: 'Abdominal (vesti 2) ou Abdo (vesti 4)', note: 'Même sollicitation de la sangle abdominale.' },
+      { original: 'Abdos au banc incliné', backup: 'Abdominal (vesti 2) ou Rotary Torso (vesti femme 1)', note: 'Idéal si le banc est pris.' },
+      { original: 'Diverging Lat Pulldown (accueil 1-2)', backup: 'Lat Pull (accueil 3-4) ou Chin Assist (born 4)', note: 'Même tirage vertical pour la largeur du dos.' },
+      { original: 'Seated Dip (born 2)', backup: 'Dip Assist (born 4)', note: 'Garde les coudes bien rentrés le long du corps.' }
+    ];
+
+    // =========================================================================
+    // 2. GESTION DE L'ÉTAT & LOCALSTORAGE
+    // =========================================================================
+
+    const STORAGE_KEY = 'basicfit_matrix_app_v1';
+
+    let state = {
+      activeTab: 'seances',
+      selectedDay: 'mercredi',
+      selectedStretchDay: 'mercredi',
+      tutoFilter: 'Tous',
+      tutoSearch: '',
+      weights: {},          // ex: { mer_1: 30, ven_1: 60 }
+      checkedSets: {},      // ex: { mer_1: [true, false, false] }
+      checkedStretches: {}, // ex: { st_m1: true }
+      sessionsCount: 0,
+      lastSessionDate: null
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.error('Erreur chargement localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateHeaderBadge();
+      } catch (e) {
+        console.error('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    function updateHeaderBadge() {
+      const badge = document.getElementById('header-badge');
+      if (badge) {
+        const n = state.sessionsCount || 0;
+        badge.textContent = `${n} séance${n > 1 ? 's' : ''}`;
+      }
+    }
+
+    // =========================================================================
+    // 3. AUDIO (WEB AUDIO API) & VIBRATION
+    // =========================================================================
+
+    let audioCtx = null;
+
+    function playBeep(times = 2) {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        for (let i = 0; i < times; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime + i * 0.22);
+          gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.22 + 0.16);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.22);
+          osc.stop(audioCtx.currentTime + i * 0.22 + 0.17);
+        }
+      } catch (e) {
+        // Silencieux si bloqué par le navigateur
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200]);
+      }
+    }
+
+    // =========================================================================
+    // 4. CHRONOMÈTRE DE REPOS FLOTTANT
+    // =========================================================================
+
+    let restTimer = {
+      total: 90,
+      remaining: 90,
+      running: false,
+      intervalId: null
+    };
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateRestTimerUI() {
+      const display = document.getElementById('rest-time-display');
+      const bar = document.getElementById('rest-progress-bar');
+      const dot = document.getElementById('rest-status-dot');
+      const playIcon = document.getElementById('rest-play-icon');
+      const pauseIcon = document.getElementById('rest-pause-icon');
+
+      if (!display) return;
+      display.textContent = formatTime(restTimer.remaining);
+      const pct = restTimer.total > 0 ? ((restTimer.total - restTimer.remaining) / restTimer.total) * 100 : 0;
+      bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      if (restTimer.running) {
+        dot.className = 'w-2 h-2 rounded-full bg-bf-orange animate-pulse';
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-gray-500';
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+      }
+    }
+
+    function setRestTimer(seconds, autoStart = false) {
+      clearInterval(restTimer.intervalId);
+      restTimer.total = seconds;
+      restTimer.remaining = seconds;
+      restTimer.running = false;
+      updateRestTimerUI();
+      if (autoStart) {
+        toggleRestTimer();
+      }
+    }
+
+    function toggleRestTimer() {
+      if (restTimer.running) {
+        clearInterval(restTimer.intervalId);
+        restTimer.running = false;
+        updateRestTimerUI();
+      } else {
+        if (restTimer.remaining <= 0) {
+          restTimer.remaining = restTimer.total;
+        }
+        restTimer.running = true;
+        updateRestTimerUI();
+        restTimer.intervalId = setInterval(() => {
+          restTimer.remaining--;
+          updateRestTimerUI();
+          if (restTimer.remaining <= 0) {
+            clearInterval(restTimer.intervalId);
+            restTimer.running = false;
+            updateRestTimerUI();
+            playBeep(3);
+            showToast('⏱️ Repos terminé ! C’est reparti 💪');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetRestTimer() {
+      clearInterval(restTimer.intervalId);
+      restTimer.running = false;
+      restTimer.remaining = restTimer.total;
+      updateRestTimerUI();
+    }
+
+    // =========================================================================
+    // 5. MINUTEURS D'ÉTIREMENTS (30s PAR FICHE)
+    // =========================================================================
+
+    const stretchTimers = {}; // { stretchId: { remaining: 30, running: false, intervalId: null } }
+
+    function getStretchTimer(id) {
+      if (!stretchTimers[id]) {
+        stretchTimers[id] = { remaining: 30, running: false, intervalId: null };
+      }
+      return stretchTimers[id];
+    }
+
+    function toggleStretchTimer(id) {
+      const t = getStretchTimer(id);
+      if (t.running) {
+        clearInterval(t.intervalId);
+        t.running = false;
+      } else {
+        if (t.remaining <= 0) t.remaining = 30;
+        t.running = true;
+        t.intervalId = setInterval(() => {
+          t.remaining--;
+          updateStretchTimerDOM(id);
+          if (t.remaining <= 0) {
+            clearInterval(t.intervalId);
+            t.running = false;
+            playBeep(2);
+            showToast('✅ 30 secondes terminées !');
+            updateStretchTimerDOM(id);
+          }
+        }, 1000);
+      }
+      updateStretchTimerDOM(id);
+    }
+
+    function resetStretchTimer(id) {
+      const t = getStretchTimer(id);
+      clearInterval(t.intervalId);
+      t.running = false;
+      t.remaining = 30;
+      updateStretchTimerDOM(id);
+    }
+
+    function updateStretchTimerDOM(id) {
+      const t = getStretchTimer(id);
+      const timeEl = document.getElementById(`st-time-${id}`);
+      const btnEl = document.getElementById(`st-btn-${id}`);
+      if (timeEl) timeEl.textContent = `${t.remaining}s`;
+      if (btnEl) {
+        btnEl.textContent = t.running ? 'Pause' : (t.remaining < 30 && t.remaining > 0 ? 'Reprendre' : 'Démarrer 30s');
+        btnEl.className = t.running
+          ? 'px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-bold active:scale-95 transition'
+          : 'px-3 py-1.5 rounded-lg bg-bf-orange text-white text-xs font-bold active:scale-95 transition';
+      }
+    }
+
+    function toggleStretchDone(id) {
+      state.checkedStretches[id] = !state.checkedStretches[id];
+      saveState();
+      renderApp();
+    }
+
+    // =========================================================================
+    // 6. ACTIONS SÉANCES (POIDS, SÉRIES, VALIDATION, RESET)
+    // =========================================================================
+
+    function selectDay(day) {
+      state.selectedDay = day;
+      saveState();
+      renderApp();
+    }
+
+    function selectStretchDay(day) {
+      state.selectedStretchDay = day;
+      saveState();
+      renderApp();
+    }
+
+    function adjustWeight(exId, delta) {
+      const current = parseFloat(state.weights[exId]) || 0;
+      const next = Math.max(0, Math.round((current + delta) * 10) / 10);
+      state.weights[exId] = next;
+      saveState();
+      const input = document.getElementById(`weight-${exId}`);
+      if (input) input.value = next;
+    }
+
+    function setWeightDirect(exId, val) {
+      const num = parseFloat(val);
+      state.weights[exId] = isNaN(num) || num < 0 ? 0 : num;
+      saveState();
+    }
+
+    function toggleSet(exId, setIndex, restSeconds) {
+      if (!state.checkedSets[exId]) {
+        state.checkedSets[exId] = [false, false, false];
+      }
+      const newVal = !state.checkedSets[exId][setIndex];
+      state.checkedSets[exId][setIndex] = newVal;
+      saveState();
+      renderApp();
+
+      // Lance automatiquement le chrono de repos quand on coche une série
+      if (newVal) {
+        setRestTimer(restSeconds, true);
+        showToast(`Série ${setIndex + 1} validée • Repos ${formatTime(restSeconds)} lancé`);
+      }
+    }
+
+    function confirmResetSession() {
+      const dayName = WORKOUTS[state.selectedDay].shortTitle;
+      openConfirmModal(
+        `Réinitialiser ${dayName} ?`,
+        'Toutes les séries cochées de cette séance seront remises à zéro (tes poids en kg restent sauvegardés).',
+        () => {
+          WORKOUTS[state.selectedDay].exercises.forEach(ex => {
+            state.checkedSets[ex.exId] = [false, false, false];
+          });
+          saveState();
+          renderApp();
+          showToast(`Séance de ${dayName} réinitialisée`);
+        }
+      );
+    }
+
+    function validateSession() {
+      const dayName = WORKOUTS[state.selectedDay].shortTitle;
+      state.sessionsCount = (state.sessionsCount || 0) + 1;
+      state.lastSessionDate = new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      // Réinitialise les coches pour la semaine suivante
+      WORKOUTS[state.selectedDay].exercises.forEach(ex => {
+        state.checkedSets[ex.exId] = [false, false, false];
+      });
+      saveState();
+      renderApp();
+      playBeep(2);
+      showToast(`🔥 Bravo ! Séance de ${dayName} validée (#${state.sessionsCount})`);
+    }
+
+    // =========================================================================
+    // 7. MODALES & TOASTS
+    // =========================================================================
+
+    function openTutoModal(machineId) {
+      const m = MACHINES_DB[machineId];
+      if (!m) return;
+      document.getElementById('modal-tuto-loc').textContent = `📍 ${m.location}`;
+      document.getElementById('modal-tuto-title').textContent = m.name;
+      document.getElementById('modal-tuto-muscles').textContent = m.muscles;
+
+      const body = document.getElementById('modal-tuto-body');
+      body.innerHTML = `
+        <div class="bg-bf-bg rounded-2xl p-3.5 border border-bf-border">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-bf-orange mb-1.5">⚙️ Réglage machine</h4>
+          <p class="text-gray-200 leading-relaxed">${m.setup}</p>
+        </div>
+        <div class="bg-bf-bg rounded-2xl p-3.5 border border-bf-border">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-1.5">✅ Exécution</h4>
+          <ul class="space-y-1.5 list-disc list-inside text-gray-200 leading-relaxed">
+            ${m.execution.map(step => `<li>${step}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-bf-bg rounded-2xl p-3.5 border border-bf-border">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-1.5">🌬️ Respiration</h4>
+          <p class="text-gray-200 leading-relaxed">${m.breathing}</p>
+        </div>
+        <div class="bg-red-500/10 rounded-2xl p-3.5 border border-red-500/30">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-red-400 mb-1.5">⚠️ Erreur à éviter</h4>
+          <p class="text-red-100/90 leading-relaxed">${m.mistake}</p>
+        </div>
+      `;
+      document.getElementById('tuto-modal').classList.remove('hidden');
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-ok-btn').onclick = () => {
+        closeModal('confirm-modal');
+        if (confirmCallback) confirmCallback();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 8. EXPORT / RESET GLOBAL (ONGLET SUIVI)
+    // =========================================================================
+
+    function exportData() {
+      const dataStr = JSON.stringify(state, null, 2);
+      const textarea = document.createElement('textarea');
+      textarea.value = dataStr;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Données copiées dans le presse-papiers !');
+      } catch (e) {
+        showToast('Impossible de copier automatiquement.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function confirmResetAllData() {
+      openConfirmModal(
+        'Tout réinitialiser ?',
+        'Cela effacera tous tes poids enregistrés, tes séries cochées et ton compteur de séances.',
+        () => {
+          localStorage.removeItem(STORAGE_KEY);
+          state.weights = {};
+          state.checkedSets = {};
+          state.checkedStretches = {};
+          state.sessionsCount = 0;
+          state.lastSessionDate = null;
+          saveState();
+          renderApp();
+          showToast('Toutes les données ont été remises à zéro.');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. RENDU DES 4 ONGLETS
+    // =========================================================================
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavUI() {
+      ['seances', 'tutos', 'etirements', 'suivi'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (!btn) return;
+        if (state.activeTab === t) {
+          btn.className = 'nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-bf-orange transition';
+        } else {
+          btn.className = 'nav-btn flex flex-col items-center justify-center gap-1 rounded-xl text-gray-400 hover:text-gray-200 transition';
+        }
+      });
+    }
+
+    function renderSeancesTab() {
+      const workout = WORKOUTS[state.selectedDay];
+      const totalSets = workout.exercises.reduce((acc, ex) => acc + ex.sets, 0);
+      const doneSets = workout.exercises.reduce((acc, ex) => {
+        const arr = state.checkedSets[ex.exId] || [];
+        return acc + arr.filter(Boolean).length;
+      }, 0);
+      const progressPct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+
+      return `
+        <!-- Sélecteur des 3 jours -->
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          ${Object.values(WORKOUTS).map(w => {
+            const active = state.selectedDay === w.id;
+            return `
+              <button onclick="selectDay('${w.id}')" class="py-2.5 px-2 rounded-2xl border text-center transition active:scale-95 ${
+                active
+                  ? 'bg-bf-orange text-white border-bf-orange shadow-lg shadow-orange-600/20'
+                  : 'bg-bf-card text-gray-300 border-bf-border hover:border-gray-600'
+              }">
+                <div class="text-xs font-extrabold">${w.shortTitle}</div>
+                <div class="text-[10px] ${active ? 'text-orange-100' : 'text-gray-400'} font-medium truncate">${w.subtitle}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Barre de progression de la séance -->
+        <div class="bg-bf-card border border-bf-border rounded-2xl p-4 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-sm font-extrabold text-white">${workout.fullTitle}</h2>
+              <p class="text-xs text-gray-400">${doneSets} / ${totalSets} séries validées</p>
+            </div>
+            <span class="text-base font-extrabold text-bf-orange">${progressPct}%</span>
+          </div>
+          <div class="w-full h-2.5 bg-bf-bg rounded-full overflow-hidden mb-3">
+            <div class="h-full bg-bf-orange rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="confirmResetSession()" class="py-2 rounded-xl bg-bf-cardLight text-gray-300 text-xs font-bold active:scale-95 transition">↺ Réinitialiser</button>
+            <button onclick="validateSession()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold active:scale-95 transition">✓ Valider la séance</button>
+          </div>
+        </div>
+
+        <!-- Encart Échauffement -->
+        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 mb-4 flex gap-3 items-start">
+          <span class="text-lg leading-none">🔥</span>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-0.5">Échauffement</h3>
+            <p class="text-xs text-gray-200 leading-relaxed">${workout.warmup}</p>
+          </div>
+        </div>
+
+        <!-- Liste des exercices -->
+        <div class="space-y-3.5 mb-4">
+          ${workout.exercises.map((ex, idx) => {
+            const m = MACHINES_DB[ex.machineId];
+            const weight = state.weights[ex.exId] !== undefined ? state.weights[ex.exId] : '';
+            const setsArr = state.checkedSets[ex.exId] || [false, false, false];
+            const allDone = setsArr.filter(Boolean).length === ex.sets;
+
+            return `
+              <div class="bg-bf-card border ${allDone ? 'border-emerald-500/50' : 'border-bf-border'} rounded-2xl p-4 transition">
+                <!-- En-tête carte -->
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-lg ${allDone ? 'bg-emerald-500/20 text-emerald-400' : 'bg-bf-orange/15 text-bf-orange'} font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      ${idx + 1}
+                    </div>
+                    <div>
+                      <h3 class="text-sm font-extrabold text-white leading-snug">${m.name}</h3>
+                      <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span class="inline-flex items-center text-[11px] font-bold px-2 py-0.5 rounded-md bg-bf-orange/15 text-bf-orange">📍 ${m.location}</span>
+                        <span class="text-[11px] font-semibold text-gray-400">${ex.focus}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button onclick="openTutoModal('${ex.machineId}')" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-bf-cardLight hover:bg-bf-border text-gray-200 text-xs font-bold active:scale-95 transition">
+                    📖 Tuto
+                  </button>
+                </div>
+
+                <!-- Format & Note -->
+                <div class="bg-bf-bg/80 rounded-xl px-3 py-2 mb-3 border border-bf-border/60">
+                  <div class="text-xs font-bold text-gray-200 mb-0.5">${ex.sets} × ${ex.reps} • Repos ${ex.rest === 90 ? '1m30' : '1m00'}</div>
+                  <p class="text-xs text-gray-400 leading-relaxed">${ex.note}</p>
+                </div>
+
+                <!-- Poids & Séries -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <!-- Contrôle poids -->
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="adjustWeight('${ex.exId}', -2.5)" class="w-9 h-9 rounded-xl bg-bf-cardLight text-white font-bold text-base flex items-center justify-center active:scale-90 transition">−</button>
+                    <div class="relative">
+                      <input
+                        id="weight-${ex.exId}"
+                        type="number"
+                        step="0.5"
+                        inputmode="decimal"
+                        placeholder="0"
+                        value="${weight}"
+                        onchange="setWeightDirect('${ex.exId}', this.value)"
+                        class="w-16 h-9 rounded-xl bg-bf-bg border border-bf-border text-center text-sm font-extrabold text-white focus:outline-none focus:border-bf-orange"
+                      />
+                      <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-500 pointer-events-none">kg</span>
+                    </div>
+                    <button onclick="adjustWeight('${ex.exId}', 2.5)" class="w-9 h-9 rounded-xl bg-bf-cardLight text-white font-bold text-base flex items-center justify-center active:scale-90 transition">+</button>
+                  </div>
+
+                  <!-- 3 boutons séries -->
+                  <div class="flex items-center gap-2">
+                    ${[0, 1, 2].map(sIdx => {
+                      const checked = !!setsArr[sIdx];
+                      return `
+                        <button
+                          onclick="toggleSet('${ex.exId}', ${sIdx}, ${ex.rest})"
+                          class="w-10 h-10 rounded-full font-extrabold text-xs flex items-center justify-center border-2 transition active:scale-90 ${
+                            checked
+                              ? 'bg-bf-orange border-bf-orange text-white shadow-md shadow-orange-600/30'
+                              : 'bg-bf-bg border-bf-border text-gray-300 hover:border-gray-500'
+                          }"
+                          aria-label="Série ${sIdx + 1}"
+                        >
+                          ${checked ? '✓' : `S${sIdx + 1}`}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Encart Cardio -->
+        <div class="bg-sky-500/10 border border-sky-500/25 rounded-2xl p-4 flex gap-3 items-start">
+          <span class="text-xl leading-none">🏃</span>
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-0.5">Cardio fin de séance</h3>
+            <p class="text-xs text-gray-200 leading-relaxed">${workout.cardio}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function setTutoFilter(cat) {
+      state.tutoFilter = cat;
+      renderApp();
+    }
+
+    function setTutoSearch(val) {
+      state.tutoSearch = val;
+      renderApp();
+    }
+
+    function renderTutosTab() {
+      const categories = ['Tous', 'Pecs', 'Dos', 'Épaules', 'Bras', 'Jambes', 'Abdos/Lombaires', 'Secours'];
+      const query = (state.tutoSearch || '').toLowerCase().trim();
+
+      const filtered = Object.values(MACHINES_DB).filter(m => {
+        const matchCat = state.tutoFilter === 'Tous' || m.category === state.tutoFilter;
+        const matchQuery = !query ||
+          m.name.toLowerCase().includes(query) ||
+          m.location.toLowerCase().includes(query) ||
+          m.muscles.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      return `
+        <div class="mb-4">
+          <h2 class="text-lg font-extrabold text-white mb-1">Guide des Machines Matrix</h2>
+          <p class="text-xs text-gray-400 mb-3">Emplacements exacts dans ta salle + réglages et exécution.</p>
+
+          <!-- Barre de recherche -->
+          <div class="relative mb-3">
+            <input
+              type="text"
+              placeholder="Rechercher une machine ou un repère (ex: vesti 6)..."
+              value="${state.tutoSearch}"
+              oninput="setTutoSearch(this.value)"
+              class="w-full pl-10 pr-4 py-3 rounded-2xl bg-bf-card border border-bf-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-bf-orange"
+            />
+            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+
+          <!-- Filtres horizontaux -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${categories.map(cat => {
+              const active = state.tutoFilter === cat;
+              return `
+                <button onclick="setTutoFilter('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+                  active
+                    ? 'bg-bf-orange text-white border-bf-orange'
+                    : 'bg-bf-card text-gray-300 border-bf-border'
+                }">${cat}</button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Liste des fiches -->
+        <div class="space-y-3">
+          ${filtered.length === 0 ? `
+            <div class="text-center py-10 text-gray-400 text-sm">Aucune machine trouvée.</div>
+          ` : filtered.map(m => `
+            <button onclick="openTutoModal('${m.id}')" class="w-full text-left bg-bf-card border border-bf-border hover:border-bf-orange/50 rounded-2xl p-4 transition active:scale-[0.99] flex items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-bf-orange/15 text-bf-orange">📍 ${m.location}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-bf-cardLight text-gray-300">${m.category}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-white">${m.name}</h3>
+                <p class="text-xs text-gray-400 mt-0.5 line-clamp-1">${m.muscles}</p>
+              </div>
+              <svg class="w-5 h-5 text-gray-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderEtirementsTab() {
+      const list = STRETCHES[state.selectedStretchDay] || [];
+
+      return `
+        <div class="mb-4">
+          <h2 class="text-lg font-extrabold text-white mb-1">Étirements post-séance</h2>
+          <p class="text-xs text-gray-400 mb-3">Choisis ta séance du jour et utilise le minuteur 30s intégré.</p>
+
+          <!-- Sélecteur par séance -->
+          <div class="grid grid-cols-3 gap-2 mb-4">
+            ${[
+              { id: 'mercredi', label: 'Mercredi', sub: 'Haut' },
+              { id: 'vendredi', label: 'Vendredi', sub: 'Jambes & Haut' },
+              { id: 'dimanche', label: 'Dimanche', sub: 'Cardio & Jambes' }
+            ].map(d => {
+              const active = state.selectedStretchDay === d.id;
+              return `
+                <button onclick="selectStretchDay('${d.id}')" class="py-2.5 px-2 rounded-2xl border text-center transition active:scale-95 ${
+                  active
+                    ? 'bg-bf-orange text-white border-bf-orange'
+                    : 'bg-bf-card text-gray-300 border-bf-border'
+                }">
+                  <div class="text-xs font-extrabold">${d.label}</div>
+                  <div class="text-[10px] ${active ? 'text-orange-100' : 'text-gray-400'}">${d.sub}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Encart sécurité -->
+          <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-3.5 mb-4 flex gap-2.5 items-start">
+            <span class="text-base leading-none">⚠️</span>
+            <p class="text-xs text-red-100/90 leading-relaxed">
+              <strong class="text-red-300">Rappel sécurité :</strong> Tiens chaque position 25 à 30 secondes en expirant doucement, <strong>jamais jusqu’à la douleur</strong> (reste particulièrement doux sur l’arrière des cuisses et les mollets).
+            </p>
+          </div>
+        </div>
+
+        <!-- Fiches d'étirements -->
+        <div class="space-y-3">
+          ${list.map((st, idx) => {
+            const done = !!state.checkedStretches[st.id];
+            const t = getStretchTimer(st.id);
+            return `
+              <div class="bg-bf-card border ${done ? 'border-emerald-500/50' : 'border-bf-border'} rounded-2xl p-4 transition">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div>
+                    <span class="text-[11px] font-bold text-bf-orange uppercase tracking-wider">Étirement ${idx + 1} • ${st.side}</span>
+                    <h3 class="text-sm font-extrabold text-white mt-0.5">${st.title}</h3>
+                  </div>
+                  <button onclick="toggleStretchDone('${st.id}')" class="px-2.5 py-1 rounded-xl text-xs font-bold border transition active:scale-95 ${
+                    done
+                      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                      : 'bg-bf-bg text-gray-400 border-bf-border'
+                  }">
+                    ${done ? 'Fait ✓' : 'À faire'}
+                  </button>
+                </div>
+                <p class="text-xs text-gray-300 leading-relaxed mb-3">${st.desc}</p>
+
+                <!-- Minuteur 30s intégré -->
+                <div class="flex items-center justify-between bg-bf-bg rounded-xl px-3 py-2 border border-bf-border/70">
+                  <span id="st-time-${st.id}" class="text-base font-extrabold tabular-nums text-white">${t.remaining}s</span>
+                  <div class="flex items-center gap-2">
+                    <button id="st-btn-${st.id}" onclick="toggleStretchTimer('${st.id}')" class="${
+                      t.running
+                        ? 'px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-bold active:scale-95 transition'
+                        : 'px-3 py-1.5 rounded-lg bg-bf-orange text-white text-xs font-bold active:scale-95 transition'
+                    }">
+                      ${t.running ? 'Pause' : (t.remaining < 30 && t.remaining > 0 ? 'Reprendre' : 'Démarrer 30s')}
+                    </button>
+                    <button onclick="resetStretchTimer('${st.id}')" class="px-2.5 py-1.5 rounded-lg bg-bf-cardLight text-gray-300 text-xs font-bold active:scale-95 transition">↺</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderSuiviTab() {
+      // Construire la liste de tous les exercices avec leurs poids sauvegardés
+      const allExercises = [];
+      Object.values(WORKOUTS).forEach(w => {
+        w.exercises.forEach(ex => {
+          allExercises.push({
+            day: w.shortTitle,
+            exId: ex.exId,
+            name: MACHINES_DB[ex.machineId].name,
+            location: MACHINES_DB[ex.machineId].location,
+            weight: state.weights[ex.exId]
+          });
+        });
+      });
+
+      return `
+        <div class="space-y-4">
+          <!-- Compteur de séances -->
+          <div class="bg-gradient-to-br from-bf-orange/20 to-bf-card border border-bf-orange/40 rounded-2xl p-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-bf-orange">Séances validées</p>
+              <div class="text-3xl font-extrabold text-white mt-1">${state.sessionsCount || 0}</div>
+              <p class="text-xs text-gray-300 mt-1">
+                ${state.lastSessionDate ? `Dernière séance : ${state.lastSessionDate}` : 'Valide ta première séance dans l’onglet Séances !'}
+              </p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-bf-orange/20 border border-bf-orange/30 flex items-center justify-center text-2xl">
+              🏆
+            </div>
+          </div>
+
+          <!-- Règle de progression sur 6 mois -->
+          <div class="bg-bf-card border border-bf-border rounded-2xl p-4">
+            <h3 class="text-sm font-extrabold text-white mb-2 flex items-center gap-2">
+              <span class="text-bf-orange">📈</span> Règle de progression (6 mois)
+            </h3>
+            <p class="text-xs text-gray-300 leading-relaxed mb-2">
+              Tu gardes exactement les mêmes machines pendant 6 mois. Pour progresser en force et en tonification :
+            </p>
+            <div class="bg-bf-bg rounded-xl p-3 border border-bf-border text-xs text-gray-200 space-y-1.5">
+              <p>• Travaille dans ta fourchette (ex: <strong>10 à 12 reps</strong>).</p>
+              <p>• Dès que tu valides <strong>3 séries de 12 répétitions propres</strong> sur une machine, augmente la charge d’un cran à la séance suivante.</p>
+              <p>• Repars alors à <strong>3 × 10 reps</strong> avec ce nouveau poids et remonte progressivement jusqu’à 3 × 12.</p>
+            </div>
+          </div>
+
+          <!-- Tableau récapitulatif des charges -->
+          <div class="bg-bf-card border border-bf-border rounded-2xl p-4">
+            <h3 class="text-sm font-extrabold text-white mb-3">🏋️ Tes charges enregistrées</h3>
+            <div class="divide-y divide-bf-border/70">
+              ${allExercises.map(item => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">${item.name}</div>
+                    <div class="text-[11px] text-gray-400">${item.day} • 📍 ${item.location}</div>
+                  </div>
+                  <div class="shrink-0 text-xs font-extrabold px-2.5 py-1 rounded-lg ${
+                    item.weight > 0 ? 'bg-bf-orange/15 text-bf-orange' : 'bg-bf-bg text-gray-500'
+                  }">
+                    ${item.weight > 0 ? `${item.weight} kg` : '—'}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Machines de remplacement -->
+          <div class="bg-bf-card border border-bf-border rounded-2xl p-4">
+            <h3 class="text-sm font-extrabold text-white mb-3">🔄 Machines de secours (si occupée)</h3>
+            <div class="space-y-2.5">
+              ${BACKUP_MACHINES.map(b => `
+                <div class="bg-bf-bg rounded-xl p-3 border border-bf-border/70">
+                  <div class="text-xs text-gray-400 line-through">${b.original}</div>
+                  <div class="text-xs font-bold text-bf-orange mt-0.5">→ ${b.backup}</div>
+                  <div class="text-[11px] text-gray-300 mt-0.5">${b.note}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Gestion des données -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button onclick="exportData()" class="py-3 rounded-2xl bg-bf-card border border-bf-border text-gray-200 text-xs font-bold active:scale-95 transition">
+              📋 Copier sauvegarde
+            </button>
+            <button onclick="confirmResetAllData()" class="py-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold active:scale-95 transition">
+              🗑️ Tout réinitialiser
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      if (state.activeTab === 'seances') {
+        container.innerHTML = renderSeancesTab();
+      } else if (state.activeTab === 'tutos') {
+        container.innerHTML = renderTutosTab();
+      } else if (state.activeTab === 'etirements') {
+        container.innerHTML = renderEtirementsTab();
+      } else if (state.activeTab === 'suivi') {
+        container.innerHTML = renderSuiviTab();
+      }
+
+      updateNavUI();
+      updateHeaderBadge();
+    }
+
+    // =========================================================================
+    // 10. INITIALISATION AU CHARGEMENT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateRestTimerUI();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
